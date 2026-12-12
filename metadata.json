@@ -1,0 +1,6 @@
+{
+  "name": "Space Memory",
+  "description": "Space Memory - Assistente IA inteligente, Conversa, Análise e Imagens",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

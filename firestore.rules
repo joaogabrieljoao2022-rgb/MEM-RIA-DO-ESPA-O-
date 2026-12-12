@@ -1,0 +1,188 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'preferredStyle', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'preferredStyle', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.preferredStyle in ['curto', 'equilibrado', 'detalhado']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSpace(data, userId, spaceId) {
+      return data.keys().hasAll(['id', 'ownerId', 'name', 'section', 'messageCount', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'name', 'section', 'messageCount', 'createdAt', 'updatedAt'])
+        && isValidId(data.id) && data.id == spaceId
+        && isValidId(data.ownerId) && data.ownerId == userId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 60
+        && data.section in ['separador', 'mais']
+        && data.messageCount is int && data.messageCount >= 0 && data.messageCount <= 100000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChatMessage(data, userId, messageId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'spaceId', 'conversationId', 'sender', 'text',
+          'taskType', 'responder', 'routeMode', 'feedback', 'latencyMs', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'spaceId', 'conversationId', 'sender', 'text',
+          'taskType', 'responder', 'routeMode', 'learnedInsight', 'publicRef',
+          'imageId', 'latencyMs', 'feedback', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id) && data.id == messageId
+        && isValidId(data.ownerId) && data.ownerId == userId
+        && isValidId(data.spaceId)
+        && isValidId(data.conversationId)
+        && data.sender in ['user', 'assistant']
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 4000
+        && data.taskType in ['conversa', 'codigo', 'imagem', 'analise']
+        && data.responder is string && data.responder.size() <= 100
+        && data.routeMode in ['rapido', 'verificacao']
+        && (!('learnedInsight' in data) || (data.learnedInsight is string && data.learnedInsight.size() <= 500))
+        && (!('publicRef' in data) || (data.publicRef is string && data.publicRef.size() <= 240))
+        && (!('imageId' in data) || (data.imageId is string && data.imageId.size() <= 128))
+        && data.latencyMs is int && data.latencyMs >= 0 && data.latencyMs <= 120000
+        && data.feedback in ['none', 'good', 'bad']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGeneratedImage(data, userId, imageId) {
+      return data.keys().hasAll(['id', 'ownerId', 'spaceId', 'prompt', 'engine', 'seed', 'createdAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'spaceId', 'prompt', 'engine', 'seed', 'createdAt'])
+        && isValidId(data.id) && data.id == imageId
+        && isValidId(data.ownerId) && data.ownerId == userId
+        && isValidId(data.spaceId)
+        && data.prompt is string && data.prompt.size() >= 1 && data.prompt.size() <= 500
+        && data.engine is string && data.engine.size() >= 1 && data.engine.size() <= 80
+        && data.seed is int && data.seed >= 0 && data.seed <= 999999999
+        && data.createdAt is timestamp;
+    }
+
+    function isValidLearningFeedback(data, userId, feedbackId) {
+      return data.keys().hasAll(['id', 'ownerId', 'messageId', 'taskType', 'rating', 'topic', 'learnedRule', 'createdAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'messageId', 'taskType', 'rating', 'topic', 'learnedRule', 'createdAt'])
+        && isValidId(data.id) && data.id == feedbackId
+        && isValidId(data.ownerId) && data.ownerId == userId
+        && isValidId(data.messageId)
+        && data.taskType in ['conversa', 'codigo', 'imagem', 'analise']
+        && data.rating in ['good', 'bad']
+        && data.topic is string && data.topic.size() <= 120
+        && data.learnedRule is string && data.learnedRule.size() <= 300
+        && data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'preferredStyle', 'updatedAt']);
+      allow delete: if false;
+
+      match /spaces/{spaceId} {
+        allow get: if isOwner(userId) && isValidId(spaceId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(spaceId)
+          && isValidSpace(incoming(), userId, spaceId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && isValidId(spaceId)
+          && isValidSpace(incoming(), userId, spaceId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'messageCount', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(spaceId);
+      }
+
+      match /messages/{messageId} {
+        allow get: if isOwner(userId) && isValidId(messageId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(messageId)
+          && isValidChatMessage(incoming(), userId, messageId)
+          && existsAfter(/databases/$(database)/documents/users/$(userId)/spaces/$(incoming().spaceId))
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && isValidId(messageId)
+          && isValidChatMessage(incoming(), userId, messageId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().spaceId == existing().spaceId
+          && incoming().conversationId == existing().conversationId
+          && incoming().sender == existing().sender
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['feedback', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(messageId);
+      }
+
+      match /images/{imageId} {
+        allow get: if isOwner(userId) && isValidId(imageId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(imageId)
+          && isValidGeneratedImage(incoming(), userId, imageId)
+          && existsAfter(/databases/$(database)/documents/users/$(userId)/spaces/$(incoming().spaceId))
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(imageId);
+      }
+
+      match /learning/{feedbackId} {
+        allow get: if isOwner(userId) && isValidId(feedbackId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(feedbackId)
+          && isValidLearningFeedback(incoming(), userId, feedbackId)
+          && existsAfter(/databases/$(database)/documents/users/$(userId)/messages/$(incoming().messageId))
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(feedbackId);
+      }
+    }
+  }
+}

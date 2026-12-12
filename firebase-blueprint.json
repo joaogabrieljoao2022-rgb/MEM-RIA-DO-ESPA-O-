@@ -1,0 +1,274 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Perfil do utilizador Space Memory e preferência de aprendizagem.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "preferredStyle": {
+          "type": "string",
+          "enum": ["curto", "equilibrado", "detalhado"],
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "preferredStyle", "createdAt", "updatedAt"]
+    },
+    "Space": {
+      "title": "Space",
+      "description": "Espaço de trabalho Muse ou canal de conversa.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "section": {
+          "type": "string",
+          "enum": ["separador", "mais"],
+          "maxLength": 20
+        },
+        "messageCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerId", "name", "section", "messageCount", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Mensagem de conversa com metadados de resposta e aprendizagem.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "spaceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "conversationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sender": {
+          "type": "string",
+          "enum": ["user", "assistant"],
+          "maxLength": 16
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "taskType": {
+          "type": "string",
+          "enum": ["conversa", "codigo", "imagem", "analise"],
+          "maxLength": 20
+        },
+        "responder": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "routeMode": {
+          "type": "string",
+          "enum": ["rapido", "verificacao"],
+          "maxLength": 20
+        },
+        "learnedInsight": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "publicRef": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "imageId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "latencyMs": {
+          "type": "integer"
+        },
+        "feedback": {
+          "type": "string",
+          "enum": ["none", "good", "bad"],
+          "maxLength": 10
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerId", "spaceId", "conversationId", "sender", "text", "taskType", "responder", "routeMode", "feedback", "latencyMs", "createdAt", "updatedAt"]
+    },
+    "GeneratedImageMeta": {
+      "title": "GeneratedImageMeta",
+      "description": "Metadados de imagem gerada no estúdio ou conversa (sem blobs base64).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "spaceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "engine": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "seed": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerId", "spaceId", "prompt", "engine", "seed", "createdAt"]
+    },
+    "LearningFeedback": {
+      "title": "LearningFeedback",
+      "description": "Registo de feedback bom/mau por tarefa para aprendizagem real.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "messageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "taskType": {
+          "type": "string",
+          "enum": ["conversa", "codigo", "imagem", "analise"],
+          "maxLength": 20
+        },
+        "rating": {
+          "type": "string",
+          "enum": ["good", "bad"],
+          "maxLength": 10
+        },
+        "topic": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "learnedRule": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerId", "messageId", "taskType", "rating", "topic", "learnedRule", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Perfil do utilizador e preferência de aprendizagem"
+    },
+    "/users/{userId}/spaces/{spaceId}": {
+      "schema": { "$ref": "#/entities/Space" },
+      "description": "Espaços do utilizador"
+    },
+    "/users/{userId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Mensagens persistidas do utilizador por espaço e conversa"
+    },
+    "/users/{userId}/images/{imageId}": {
+      "schema": { "$ref": "#/entities/GeneratedImageMeta" },
+      "description": "Metadados de imagens geradas pelo utilizador"
+    },
+    "/users/{userId}/learning/{feedbackId}": {
+      "schema": { "$ref": "#/entities/LearningFeedback" },
+      "description": "Feedback de aprendizagem por tarefa"
+    }
+  }
+}

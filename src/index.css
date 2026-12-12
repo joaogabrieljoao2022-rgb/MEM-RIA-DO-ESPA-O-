@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #080a0f;
+  --bg-surface: #11141b;
+  --bg-elevated: #171b24;
+  --accent-lime: #b7f34d;
+  --text-primary: #f3f5f7;
+  --text-muted: #94a3b8;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  overscroll-behavior-y: contain;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.font-mono-tabular {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle dark scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.22);
+  border-radius: 9999px;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* High Contrast Accessibility Theme (toggled via data-high-contrast="true") */
+[data-high-contrast="true"] {
+  --bg-canvas: #000000;
+  --bg-surface: #050505;
+  --bg-elevated: #0d0d0d;
+  --accent-lime: #dcff5e;
+  --text-primary: #ffffff;
+  --text-muted: #f1f5f9;
+}
+
+[data-high-contrast="true"] body,
+[data-high-contrast="true"] #root {
+  background-color: #000000;
+  color: #ffffff;
+}
+
+[data-high-contrast="true"] [class*="bg-[#080A0F]"],
+[data-high-contrast="true"] [class*="bg-[#0B0D13]"],
+[data-high-contrast="true"] [class*="bg-[#0E1016]"],
+[data-high-contrast="true"] [class*="bg-[#0A0C12]"] {
+  background-color: #000000 !important;
+}
+
+[data-high-contrast="true"] [class*="bg-[#11141B]"],
+[data-high-contrast="true"] [class*="bg-[#12151E]"],
+[data-high-contrast="true"] [class*="bg-[#121620]"],
+[data-high-contrast="true"] [class*="bg-[#141821]"],
+[data-high-contrast="true"] [class*="bg-[#151821]"],
+[data-high-contrast="true"] [class*="bg-[#151923]"],
+[data-high-contrast="true"] [class*="bg-[#161A24]"],
+[data-high-contrast="true"] [class*="bg-[#171B24]"],
+[data-high-contrast="true"] [class*="bg-[#0F1219]"] {
+  background-color: #090909 !important;
+}
+
+[data-high-contrast="true"] [class*="border-white/"] {
+  border-color: rgba(255, 255, 255, 0.58) !important;
+}
+
+[data-high-contrast="true"] .text-slate-300,
+[data-high-contrast="true"] .text-slate-400,
+[data-high-contrast="true"] .text-slate-500 {
+  color: #f1f5f9 !important;
+}
+
+[data-high-contrast="true"] [class*="text-[#B7F34D]"] {
+  color: #dcff5e !important;
+}
+
+[data-high-contrast="true"] [class*="bg-[#B7F34D]"] {
+  background-color: #dcff5e !important;
+  color: #000000 !important;
+}
+
+[data-high-contrast="true"] *:focus-visible {
+  outline: 2px solid #dcff5e !important;
+  outline-offset: 2px;
+}
+
